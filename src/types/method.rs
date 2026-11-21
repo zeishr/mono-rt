@@ -1,6 +1,6 @@
 use std::ffi::CStr;
 
-use super::{MonoObject, Value, mono_handle};
+use super::{MonoObject, MonoSignature, Value, mono_handle};
 use crate::{MonoError, Result, api};
 
 use std::ptr;
@@ -81,5 +81,36 @@ impl MonoMethod {
             ptrs.as_mut_ptr()
         };
         unsafe { self.invoke(obj, args_ptr) }
+    }
+
+    /// Returns the signature of this method, if available.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MonoError::Uninitialized`] if the Mono API has not been initialized.
+    pub fn signature(self) -> Result<Option<MonoSignature>> {
+        let ptr = api()?.method_signature(self.as_ptr());
+        Ok(MonoSignature::from_ptr(ptr))
+    }
+
+    /// Compiles this method and returns its native entry point.
+    ///
+    /// Obtaining an address does not establish its ABI or make calling it safe.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MonoError::Uninitialized`] or [`MonoError::CompilationFailed`].
+    ///
+    /// # Safety
+    ///
+    /// The method must be executable in the active runtime, with any required
+    /// generic context resolved. The thread must be attached and the domain live.
+    pub unsafe fn compile(self) -> Result<*mut c_void> {
+        let address = api()?.compile_method(self.as_ptr());
+        if address.is_null() {
+            Err(MonoError::CompilationFailed)
+        } else {
+            Ok(address)
+        }
     }
 }

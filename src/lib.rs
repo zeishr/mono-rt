@@ -73,9 +73,9 @@ use bindings::MonoBindings;
 pub use error::{MonoError, Result};
 pub use guard::MonoThreadGuard;
 pub use types::{
-    MonoArray, MonoAssembly, MonoClass, MonoClassField, MonoDomain, MonoFunc, MonoImage,
-    MonoImageOpenStatus, MonoMethod, MonoObject, MonoString, MonoThread, MonoType, MonoVTable,
-    TypeKind, Value,
+    MonoArray, MonoAssembly, MonoClass, MonoClassField, MonoDomain, MonoFunc, MonoGcHandle,
+    MonoImage, MonoImageOpenStatus, MonoMethod, MonoObject, MonoSignature, MonoString, MonoThread,
+    MonoType, MonoVTable, TypeKind, Value,
 };
 
 /// Commonly used types, re-exported as a single glob import.
@@ -85,9 +85,9 @@ pub use types::{
 /// ```
 pub mod prelude {
     pub use crate::{
-        MonoArray, MonoAssembly, MonoClass, MonoClassField, MonoDomain, MonoError, MonoImage,
-        MonoImageOpenStatus, MonoMethod, MonoObject, MonoString, MonoThread, MonoThreadGuard,
-        MonoType, MonoVTable, Result, TypeKind, Value,
+        MonoArray, MonoAssembly, MonoClass, MonoClassField, MonoDomain, MonoError, MonoGcHandle,
+        MonoImage, MonoImageOpenStatus, MonoMethod, MonoObject, MonoSignature, MonoString,
+        MonoThread, MonoThreadGuard, MonoType, MonoVTable, Result, TypeKind, Value,
     };
 }
 
