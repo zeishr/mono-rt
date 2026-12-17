@@ -115,4 +115,33 @@ impl MonoClass {
             .filter_map(MonoMethod::from_ptr)
             .collect())
     }
+
+    /// Returns the parent class.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MonoError::Uninitialized`] if the Mono API has not been initialized.
+    pub fn parent(self) -> Result<Option<Self>> {
+        let ptr = api()?.class_get_parent(self.as_ptr());
+        Ok(Self::from_ptr(ptr))
+    }
+
+    /// Returns the element class of this array or pointer class.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MonoError::Uninitialized`] if the Mono API has not been initialized.
+    pub fn element_class(self) -> Result<Option<Self>> {
+        let ptr = api()?.class_get_element_class(self.as_ptr());
+        Ok(Self::from_ptr(ptr))
+    }
+
+    /// Returns whether an instance of `source` can be assigned to this class.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MonoError::Uninitialized`] if the Mono API has not been initialized.
+    pub fn is_assignable_from(self, source: Self) -> Result<bool> {
+        Ok(api()?.class_is_assignable_from(self.as_ptr(), source.as_ptr()))
+    }
 }

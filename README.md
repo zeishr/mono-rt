@@ -78,14 +78,14 @@ modding and runtime inspection; lower-level or rarely-needed functions can be ad
 | Initialization | `init`, thread attach/detach, root domain | domain unload, domain creation |
 | Assembly | open by path, enumerate loaded, get image | get by name, get list from domain |
 | Image | find by name, class lookup | enumerate all classes |
-| Class | field/method by name, field/method enumeration, type descriptor, vtable, object allocation | parent class, interfaces, properties, events, nested types |
-| Field | offset, name, type, static read | instance write, static write |
-| Method | invoke (raw + typed `Value`), name | full signature, parameter types, return type, flags |
+| Class | field/method by name, field/method enumeration, type descriptor, vtable, object allocation, parent class, element class, assignability | interfaces, properties, events, nested types |
+| Field | offset, name, type, static read, boxed/reference read, instance write | static write |
+| Method | invoke (raw + typed `Value`), name, signature, parameter types/count, return type, instance check, compilation | flags |
 | Object | unbox | get class, get type, clone |
 | String | create from `&str`, convert to `String` | |
 | Array | length, element address | create, set element |
-| Type | kind (`TypeKind` enum), boxing | is_valuetype, get_class |
-| GC | â€” | pinned handles (`gc_handle_new`/`free`) |
+| Type | kind (`TypeKind` enum), boxing, class lookup, reference-type check | is_valuetype |
+| GC | owned strong handles, optional pinning, target lookup, automatic release | weak handles |
 | Exceptions | surface as `MonoError::ManagedException` | inspect message, stack trace |
 
 ## Safety

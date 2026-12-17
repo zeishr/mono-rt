@@ -20,6 +20,10 @@ pub enum MonoError {
     ManagedException(crate::MonoObject),
     #[error("failed to open assembly image: {0}")]
     ImageOpenFailed(crate::MonoImageOpenStatus),
+    #[error("failed to create GC handle")]
+    GcHandleCreationFailed,
+    #[error("Mono could not compile the method")]
+    CompilationFailed,
 }
 
 #[cfg(test)]

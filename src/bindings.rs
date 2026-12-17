@@ -79,6 +79,23 @@ pub(crate) struct MonoBindings {
     mono_image_strerror: unsafe extern "C" fn(i32) -> *const c_char,
     mono_object_get_class: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
     mono_class_get_name: unsafe extern "C" fn(*mut c_void) -> *const c_char,
+    mono_class_get_parent: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
+    mono_class_get_element_class: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
+    mono_class_is_assignable_from: unsafe extern "C" fn(*mut c_void, *mut c_void) -> i32,
+    mono_class_from_mono_type: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
+    mono_type_is_reference: unsafe extern "C" fn(*mut c_void) -> i32,
+    mono_method_signature: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
+    mono_signature_get_param_count: unsafe extern "C" fn(*mut c_void) -> u32,
+    mono_signature_is_instance: unsafe extern "C" fn(*mut c_void) -> i32,
+    mono_signature_get_return_type: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
+    mono_signature_get_params: unsafe extern "C" fn(*mut c_void, *mut *mut c_void) -> *mut c_void,
+    mono_gchandle_new: unsafe extern "C" fn(*mut c_void, i32) -> u32,
+    mono_gchandle_get_target: unsafe extern "C" fn(u32) -> *mut c_void,
+    mono_gchandle_free: unsafe extern "C" fn(u32),
+    mono_field_get_value_object:
+        unsafe extern "C" fn(*mut c_void, *mut c_void, *mut c_void) -> *mut c_void,
+    mono_field_set_value: unsafe extern "C" fn(*mut c_void, *mut c_void, *mut c_void),
+    mono_compile_method: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
 }
 
 impl MonoBindings {
@@ -99,7 +116,13 @@ impl MonoBindings {
             mono_string_new, mono_class_get_fields, mono_class_get_methods,
             mono_type_get_type, mono_field_get_name, mono_field_get_type, mono_method_get_name,
             mono_image_open_from_data, mono_assembly_load_from_full, mono_assembly_close,
-            mono_image_strerror, mono_object_get_class, mono_class_get_name
+            mono_image_strerror, mono_object_get_class, mono_class_get_name,
+            mono_class_get_parent, mono_class_get_element_class,
+            mono_class_is_assignable_from, mono_class_from_mono_type, mono_type_is_reference,
+            mono_method_signature, mono_signature_get_param_count, mono_signature_is_instance,
+            mono_signature_get_return_type, mono_signature_get_params,
+            mono_gchandle_new, mono_gchandle_get_target, mono_gchandle_free,
+            mono_field_get_value_object, mono_field_set_value, mono_compile_method
         )
     }
 
@@ -299,6 +322,77 @@ impl MonoBindings {
 
     pub fn class_get_name(&self, klass: *mut c_void) -> *const c_char {
         unsafe { (self.mono_class_get_name)(klass) }
+    }
+
+    pub fn class_get_parent(&self, class: *mut c_void) -> *mut c_void {
+        unsafe { (self.mono_class_get_parent)(class) }
+    }
+
+    pub fn class_get_element_class(&self, class: *mut c_void) -> *mut c_void {
+        unsafe { (self.mono_class_get_element_class)(class) }
+    }
+
+    pub fn class_is_assignable_from(&self, target: *mut c_void, source: *mut c_void) -> bool {
+        unsafe { (self.mono_class_is_assignable_from)(target, source) != 0 }
+    }
+
+    pub fn class_from_mono_type(&self, mono_type: *mut c_void) -> *mut c_void {
+        unsafe { (self.mono_class_from_mono_type)(mono_type) }
+    }
+
+    pub fn type_is_reference(&self, mono_type: *mut c_void) -> bool {
+        unsafe { (self.mono_type_is_reference)(mono_type) != 0 }
+    }
+    pub fn method_signature(&self, method: *mut c_void) -> *mut c_void {
+        unsafe { (self.mono_method_signature)(method) }
+    }
+
+    pub fn signature_get_param_count(&self, signature: *mut c_void) -> u32 {
+        unsafe { (self.mono_signature_get_param_count)(signature) }
+    }
+
+    pub fn signature_is_instance(&self, signature: *mut c_void) -> bool {
+        unsafe { (self.mono_signature_is_instance)(signature) != 0 }
+    }
+
+    pub fn signature_get_return_type(&self, signature: *mut c_void) -> *mut c_void {
+        unsafe { (self.mono_signature_get_return_type)(signature) }
+    }
+
+    pub fn signature_get_params(
+        &self,
+        signature: *mut c_void,
+        iterator: &mut *mut c_void,
+    ) -> *mut c_void {
+        unsafe { (self.mono_signature_get_params)(signature, iterator) }
+    }
+    pub fn gchandle_new(&self, object: *mut c_void, pinned: bool) -> u32 {
+        unsafe { (self.mono_gchandle_new)(object, i32::from(pinned)) }
+    }
+
+    pub fn gchandle_get_target(&self, handle: u32) -> *mut c_void {
+        unsafe { (self.mono_gchandle_get_target)(handle) }
+    }
+
+    pub fn gchandle_free(&self, handle: u32) {
+        unsafe { (self.mono_gchandle_free)(handle) }
+    }
+
+    pub fn field_get_value_object(
+        &self,
+        domain: *mut c_void,
+        field: *mut c_void,
+        object: *mut c_void,
+    ) -> *mut c_void {
+        unsafe { (self.mono_field_get_value_object)(domain, field, object) }
+    }
+
+    pub fn field_set_value(&self, object: *mut c_void, field: *mut c_void, value: *mut c_void) {
+        unsafe { (self.mono_field_set_value)(object, field, value) }
+    }
+
+    pub fn compile_method(&self, method: *mut c_void) -> *mut c_void {
+        unsafe { (self.mono_compile_method)(method) }
     }
 }
 

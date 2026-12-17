@@ -1,6 +1,6 @@
 use std::ffi::CStr;
 
-use super::{MonoType, MonoVTable, mono_handle};
+use super::{MonoDomain, MonoObject, MonoType, MonoVTable, mono_handle};
 use crate::{Result, api};
 
 mono_handle!(MonoClassField);
@@ -54,6 +54,42 @@ impl MonoClassField {
     /// `out` must point to valid memory sized for the field type.
     pub unsafe fn static_value(self, vtable: MonoVTable, out: *mut c_void) -> Result<()> {
         api()?.field_static_get_value(vtable.as_ptr(), self.as_ptr(), out);
+        Ok(())
+    }
+
+    /// Reads the field as an object, boxing value types in the given domain.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`crate::MonoError::Uninitialized`] if the Mono API has not been initialized.
+    ///
+    /// # Safety
+    ///
+    /// The domain and field must be live on an attached thread. For instance fields,
+    /// `object` must be a live instance of the declaring class; pass `None` for static fields.
+    pub unsafe fn value_object(
+        self,
+        domain: MonoDomain,
+        object: Option<MonoObject>,
+    ) -> Result<Option<MonoObject>> {
+        let object = object.map_or(std::ptr::null_mut(), MonoObject::as_ptr);
+        let ptr = api()?.field_get_value_object(domain.as_ptr(), self.as_ptr(), object);
+        Ok(MonoObject::from_ptr(ptr))
+    }
+
+    /// Writes an instance field through Mono's field API.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`crate::MonoError::Uninitialized`] if the Mono API has not been initialized.
+    ///
+    /// # Safety
+    ///
+    /// `object` must be a live instance of the declaring class on an attached thread.
+    /// For value fields, `value` must point to storage with the exact type and layout.
+    /// For reference fields, pass the live managed object pointer itself (or null).
+    pub unsafe fn set_value(self, object: MonoObject, value: *mut c_void) -> Result<()> {
+        api()?.field_set_value(object.as_ptr(), self.as_ptr(), value);
         Ok(())
     }
 }
